@@ -1,7 +1,6 @@
 import mysql.connector
 
 def main():
-    # Connect to MySQL LittleLemonDB
     connection = mysql.connector.connect(
         host="localhost",
         user="root",
@@ -10,38 +9,38 @@ def main():
     )
     cursor = connection.cursor()
 
-    # 1. Call GetMaxQuantity
+    # 1. Call GetMaxQuantity()
     print("--- Calling GetMaxQuantity() ---")
-    cursor.callproc("GetMaxQuantity")
-    for result in cursor.stored_results():
-        print(result.fetchall())
+    cursor.execute("CALL GetMaxQuantity()")
+    print(cursor.fetchall())
 
-    # 2. Call ManageBooking
-    print("--- Calling ManageBooking('2026-10-10', 5) ---")
-    cursor.callproc("ManageBooking", ["2026-10-10", 5])
-    for result in cursor.stored_results():
-        print(result.fetchall())
-
-    # 3. Call AddBooking
-    print("--- Calling AddBooking(10, 1, 4, '2026-12-15') ---")
-    cursor.callproc("AddBooking", [10, 1, 4, "2026-12-15"])
+    # 2. Call ManageBooking() - available table, then reserved table
+    print("--- Calling ManageBooking('2022-10-10', 6) [Available] ---")
+    cursor.execute("CALL ManageBooking('2022-10-10', 6)")
+    print(cursor.fetchall())
     connection.commit()
-    for result in cursor.stored_results():
-        print(result.fetchall())
 
-    # 4. Call UpdateBooking
-    print("--- Calling UpdateBooking(10, '2026-12-20') ---")
-    cursor.callproc("UpdateBooking", [10, "2026-12-20"])
-    connection.commit()
-    for result in cursor.stored_results():
-        print(result.fetchall())
+    print("--- Calling ManageBooking('2022-10-10', 5) [Already Reserved] ---")
+    cursor.execute("CALL ManageBooking('2022-10-10', 5)")
+    print(cursor.fetchall())
 
-    # 5. Call CancelBooking
-    print("--- Calling CancelBooking(10) ---")
-    cursor.callproc("CancelBooking", [10])
+    # 3. Call AddBooking(99, 99, 99, '2022-12-10')
+    print("--- Calling AddBooking(99, 99, 99, '2022-12-10') ---")
+    cursor.execute("CALL AddBooking(99, 99, 99, '2022-12-10')")
+    print(cursor.fetchall())
     connection.commit()
-    for result in cursor.stored_results():
-        print(result.fetchall())
+
+    # 4. Call UpdateBooking(99, '2022-01-10')
+    print("--- Calling UpdateBooking(99, '2022-01-10') ---")
+    cursor.execute("CALL UpdateBooking(99, '2022-01-10')")
+    print(cursor.fetchall())
+    connection.commit()
+
+    # 5. Call CancelBooking(99)
+    print("--- Calling CancelBooking(99) ---")
+    cursor.execute("CALL CancelBooking(99)")
+    print(cursor.fetchall())
+    connection.commit()
 
     cursor.close()
     connection.close()
